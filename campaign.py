@@ -44,36 +44,42 @@ def render(vacancy, output):
     required = {'id', 'job_title', 'company_name'}
     missing = required - set(vacancy)
     if missing: raise ValueError('Faltan campos: ' + ','.join(sorted(missing)))
-    image = Image.new('RGB', (WIDTH, HEIGHT), '#102f38')
+    image = Image.new('RGB', (WIDTH, HEIGHT), '#0875d1')
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, WIDTH, 24), fill='#58d6bd')
-    draw.ellipse((760, -180, 1250, 310), fill='#1e5660')
-    draw.ellipse((820, 60, 1160, 400), fill='#17444d')
+    draw.rectangle((0, 0, WIDTH, HEIGHT), fill='#0875d1')
+    draw.polygon([(0, 0), (WIDTH, 0), (WIDTH, 270), (0, 420)], fill='#0750a8')
+    draw.polygon([(0, 1030), (WIDTH, 850), (WIDTH, HEIGHT), (0, HEIGHT)], fill='#f31824')
+    for x in range(-200, WIDTH + 200, 180):
+        draw.line((x, HEIGHT, x + 420, 780), fill='#ffd400', width=10)
+    draw.ellipse((760, -170, 1260, 330), fill='#19a8e0')
     title_font, company_font = font(64, True), font(38, True)
     body_font, small_font = font(30), font(24)
-    draw.text((72, 70), 'RECLUTA PRONTO', fill='#73e0c7', font=font(30, True))
+    draw.rounded_rectangle((54, 44, 400, 112), 28, fill='white')
+    draw.text((80, 62), 'RECLUTA PRONTO', fill='#0750a8', font=font(28, True))
     y = 160
     for line in wrap(draw, vacancy['job_title'], title_font, 850):
-        draw.text((72, y), line, fill='white', font=title_font); y += 78
-    draw.text((72, y + 12), clean(vacancy['company_name']), fill='#d8f4ee', font=company_font); y += 100
+        draw.text((72, y), line, fill='white', stroke_width=2, stroke_fill='#073d82'); y += 78
+    draw.rounded_rectangle((60, y + 8, 930, y + 80), 20, fill='#f31824')
+    draw.text((86, y + 20), clean(vacancy['company_name']), fill='white', font=company_font); y += 115
     if vacancy.get('pay_confirmed') and vacancy.get('weekly_pay'):
-        draw.rounded_rectangle((60, y, 690, y + 105), 24, fill='#1a6e69')
-        draw.text((90, y + 18), f"${float(vacancy['weekly_pay']):,.0f} MXN / SEMANA", fill='white', font=font(38, True)); y += 145
+        draw.rounded_rectangle((60, y, 820, y + 112), 24, fill='#ffd400', outline='#073d82', width=6)
+        draw.text((90, y + 25), f"${float(vacancy['weekly_pay']):,.0f} MXN SEMANALES", fill='#e51b23', font=font(36, True)); y += 150
     elif vacancy.get('reported_weekly_quote'):
-        draw.rounded_rectangle((60, y, 690, y + 105), 24, fill='#574b2b')
-        draw.text((90, y + 18), clean(vacancy['reported_weekly_quote'], 34), fill='white', font=font(30, True)); y += 145
+        draw.rounded_rectangle((60, y, 820, y + 112), 24, fill='#ffd400', outline='#073d82', width=6)
+        draw.text((90, y + 25), clean(vacancy['reported_weekly_quote'], 34), fill='#e51b23', font=font(30, True)); y += 150
     sections = [('UBICACIÓN', vacancy.get('work_location') or vacancy.get('municipality')), ('HORARIO', vacancy.get('schedule_text')), ('PRESTACIONES', vacancy.get('benefits')), ('TRANSPORTE', vacancy.get('transport_routes'))]
     for label, value in sections:
         value = clean(value)
         if not value: continue
-        draw.text((72, y), label, fill='#73e0c7', font=font(22, True)); y += 35
+        draw.rounded_rectangle((58, y - 8, 1020, y + 40), 18, fill='#073d82')
+        draw.text((82, y), label, fill='#ffd400', font=font(22, True)); y += 55
         for line in wrap(draw, value, body_font, 900)[:3]:
-            draw.text((72, y), line, fill='white', font=body_font); y += 40
+            draw.text((82, y), line, fill='#102c5c', font=body_font); y += 40
         y += 18
-    draw.rounded_rectangle((60, 1160, 1020, 1270), 26, fill='#58d6bd')
-    draw.text((90, 1184), 'POSTÚLATE POR WHATSAPP', fill='#102f38', font=font(34, True))
-    draw.text((90, 1230), '81 1986 1768', fill='#102f38', font=font(32, True))
-    draw.text((72, 1300), 'Información basada en datos empresariales verificados.', fill='#b8d4d4', font=small_font)
+    draw.rounded_rectangle((60, 1160, 1020, 1270), 26, fill='#19bf53', outline='white', width=6)
+    draw.text((90, 1184), 'POSTÚLATE POR WHATSAPP', fill='white', font=font(34, True))
+    draw.text((90, 1230), '81 1986 1768', fill='white', font=font(32, True))
+    draw.text((72, 1300), 'Información basada en datos empresariales verificados.', fill='white', font=small_font)
     image.save(output, 'PNG', optimize=True)
 
 def package(input_path, output_dir):
